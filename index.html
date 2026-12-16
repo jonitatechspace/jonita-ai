@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="mg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>JONITA AI</title>
+<style>
+:root{--bg:#080d19;--panel:#111a2b;--panel2:#18243a;--line:#293750;--text:#f1f5f9;--muted:#9aaac0;--blue:#4388ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,textarea{font:inherit}
+.app{display:flex;height:100dvh;overflow:hidden}
+.sidebar{width:270px;background:#0c1423;border-right:1px solid var(--line);padding:20px;display:flex;flex-direction:column;flex-shrink:0}
+.brand{font-size:24px;font-weight:800;letter-spacing:1px;margin:5px 0 28px}
+.brand span{color:#65a5ff}
+.new{background:#1b2a43;border:1px solid #344762;color:white;border-radius:12px;padding:14px;text-align:left;cursor:pointer}
+.label{color:var(--muted);font-size:12px;margin:28px 0 10px}
+.history{overflow:auto}
+.history button{width:100%;padding:12px;border:0;border-radius:9px;background:transparent;color:#d5dfef;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history button:hover{background:var(--panel2)}
+.sidebar-bottom{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.7}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:65px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.topbar strong{font-size:17px}
+.status{font-size:12px;color:#fbbf24}
+.chat{flex:1;overflow:auto;padding:35px 20px}
+.welcome{max-width:680px;margin:12vh auto 0;text-align:center}
+.orb{width:65px;height:65px;border-radius:22px;background:linear-gradient(135deg,#347eff,#9b67ff);display:grid;place-items:center;margin:auto;font-size:30px;box-shadow:0 0 40px #347eff44}
+.welcome h1{font-size:35px;margin:25px 0 12px}
+.welcome p{color:var(--muted);line-height:1.7}
+.suggestions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
+.suggestion{background:var(--panel);border:1px solid var(--line);color:#dce8f8;padding:15px;border-radius:13px;text-align:left;cursor:pointer}
+.suggestion:hover{border-color:var(--blue)}
+.messages{max-width:850px;margin:auto;display:flex;flex-direction:column;gap:20px}
+.message{display:flex;gap:12px;align-items:flex-start}
+.avatar{width:34px;height:34px;border-radius:12px;background:#233958;display:grid;place-items:center;flex-shrink:0}
+.message.user .avatar{background:#2856a0}
+.bubble{padding:13px 16px;border-radius:14px;background:var(--panel);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.user .bubble{background:#17345c}
+.composer{padding:15px 20px 20px}
+.input-wrap{max-width:850px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:10px;display:flex;align-items:flex-end;gap:10px}
+textarea{flex:1;min-width:0;max-height:160px;resize:none;border:0;outline:0;background:transparent;color:white;padding:12px;line-height:1.5}
+textarea::placeholder{color:#8091aa}
+.send{border:0;background:var(--blue);color:white;width:43px;height:43px;border-radius:12px;cursor:pointer;font-size:20px}
+.send:disabled{opacity:.5}
+.disclaimer{text-align:center;color:#74839b;font-size:11px;margin:10px auto 0}
+@media(max-width:650px){
+.sidebar{width:68px;padding:10px}
+.brand{font-size:12px;writing-mode:vertical-rl;margin:12px auto 25px}
+.new{font-size:0;text-align:center;padding:12px}
+.new:after{content:"+";font-size:23px}
+.label,.history,.sidebar-bottom{display:none}
+.topbar{padding:0 14px}
+.chat{padding:20px 12px}
+.welcome{margin-top:10vh}
+.welcome h1{font-size:27px}
+.suggestions{grid-template-columns:1fr}
+.composer{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<div class="brand">JONITA <span>AI</span></div>
+<button class="new" onclick="newChat()">＋ New chat</button>
+<div class="label">RECENT CONVERSATIONS</div>
+<div class="history" id="history"></div>
+<div class="sidebar-bottom">JONITA AI V2<br>Multilingual assistant</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<strong>JONITA AI</strong>
+<span class="status" id="status">● AI not connected</span>
+</header>
+
+<section class="chat" id="chat">
+<div class="welcome" id="welcome">
+<div class="orb">✦</div>
+<h1>Salama! Inona no azoko anampiana?</h1>
+<p>JONITA AI dia mpanampy nomerika natao hiresaka amin'ny fiteny maro. Manorata amin'ny fiteny tianao.</p>
+<div class="suggestions">
+<button class="suggestion" onclick="suggest('Hazavao amiko ny atao hoe artificial intelligence')">✦ Hazavao ny AI</button>
+<button class="suggestion" onclick="suggest('Aide-moi à apprendre le français')">🌍 Apprendre le français</button>
+<button class="suggestion" onclick="suggest('Give me ideas for a small website project')">💡 Website ideas</button>
+<button class="suggestion" onclick="suggest('帮我学习中文')">📚 学习中文</button>
+</div>
+</div>
+<div class="messages" id="messages"></div>
+</section>
+
+<footer class="composer">
+<div class="input-wrap">
+<textarea id="prompt" rows="1" placeholder="Manorata hafatra..."></textarea>
+<button class="send" id="send" onclick="sendMessage()">➤</button>
+</div>
+<div class="disclaimer">JONITA AI · Valiny amin'ny fiteny ampiasainao · Aza mizara teny miafina.</div>
+</footer>
+</main>
+</div>
+
+<script>
+const promptBox=document.getElementById("prompt");
+const messages=document.getElementById("messages");
+const historyBox=document.getElementById("history");
+const welcome=document.getElementById("welcome");
+let chats=JSON.parse(localStorage.getItem("jonita_chats")||"[]");
+let active=[];
+let busy=false;
+
+function save(){
+ localStorage.setItem("jonita_chats",JSON.stringify(chats));
+ renderHistory();
+}
+function renderHistory(){
+ historyBox.innerHTML="";
+ chats.forEach((c,i)=>{
+  const b=document.createElement("button");
+  b.textContent="💬 "+c.title;
+  b.onclick=()=>loadChat(i);
+  historyBox.appendChild(b);
+ });
+}
+function addMessage(text,who){
+ const row=document.createElement("div");
+ row.className="message "+who;
+ const avatar=document.createElement("div");
+ avatar.className="avatar";
+ avatar.textContent=who==="user"?"👤":"✦";
+ const bubble=document.createElement("div");
+ bubble.className="bubble";
+ bubble.textContent=text;
+ row.append(avatar,bubble);
+ messages.appendChild(row);
+ document.getElementById("chat").scrollTop=document.getElementById("chat").scrollHeight;
+}
+function newChat(){
+ active=[];
+ messages.innerHTML="";
+ welcome.style.display="block";
+}
+function loadChat(i){
+ active=chats[i].messages.slice();
+ messages.innerHTML="";
+ welcome.style.display="none";
+ active.forEach(m=>addMessage(m.text,m.who));
+}
+function suggest(t){
+ promptBox.value=t;
+ sendMessage();
+}
+async function sendMessage(){
+ const text=promptBox.value.trim();
+ if(!text||busy)return;
+ welcome.style.display="none";
+ addMessage(text,"user");
+ active.push({text,who:"user"});
+ promptBox.value="";
+ busy=true;
+ document.getElementById("send").disabled=true;
+
+ // Tsy mbola misy AI API mifandray eto.
+ const reply="Misaotra tamin'ny hafatrao! Mbola eo am-panomanana ny fifandraisana amin'ny AI tena izy ny JONITA AI. Rehefa tafapetraka ny backend azo antoka dia hamaly amin'ny fiteny ampiasainao izy.";
+ addMessage(reply,"bot");
+ active.push({text:reply,who:"bot"});
+
+ const title=active.find(m=>m.who==="user")?.text.slice(0,35)||"New chat";
+ chats.unshift({title,messages:active.slice()});
+ chats=chats.slice(0,30);
+ save();
+ busy=false;
+ document.getElementById("send").disabled=false;
+}
+promptBox.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
+});
+renderHistory();
+</script>
+</body>
+</html>
